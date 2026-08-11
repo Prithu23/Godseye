@@ -7,7 +7,7 @@ ee.Initialize(project= 'refined-center-489114-i3')
 def get_image(lon, lat, months_back = 3, max_cloud = 20):
 
   aoi = ee.Geometry.Point([lon, lat]).buffer(1000)
-  end = ee.Date(datetime.datetime.utcnow().isoformat())          # placeholder 'today'
+  end = ee.Date(datetime.datetime.now().isoformat())         
   start = end.advance(-months_back, 'month')
   col = (ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
           .filterBounds(aoi)
@@ -51,7 +51,11 @@ def show_water(lat, lon, radius_m=800):
   return Map
 
   
-score, verdict = check_water(12.9819, 77.6217)    
-print(f"Ulsoor → {score:.3f}  {verdict}")
+score, verdict = check_water(12.93417, 77.66278, radius_m=1500)   # bigger radius for a big lake
+if score is None:
+    print(f"Bellandur → {verdict}")
+else:
+    print(f"Bellandur → {score:.3f}  {verdict}")
+
 
 
