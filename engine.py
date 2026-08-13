@@ -4,7 +4,7 @@ ee.Authenticate()
 ee.Initialize(project= 'refined-center-489114-i3')
 
 
-def get_image(lon, lat, months_back = 3, max_cloud = 20):
+def get_image(lon, lat, months_back = 6, max_cloud = 20):
 
   aoi = ee.Geometry.Point([lon, lat]).buffer(1000)
   end = ee.Date(datetime.datetime.now().isoformat())         
@@ -28,6 +28,8 @@ def water_ndci(img):
 
 def check_water(lat, lon, radius_m=800):
   img  = get_image(lon, lat)
+  if img is None:
+       return None, "No clean satellite image found"
   zone = ee.Geometry.Point([lon, lat]).buffer(radius_m)
   ndci = water_ndci(img).clip(zone)
   stats = ndci.reduceRegion(ee.Reducer.mean(), zone, scale=10, maxPixels=1e9)
@@ -37,6 +39,7 @@ def check_water(lat, lon, radius_m=800):
   elif score > 0.2:                       verdict = "DIRTY — high algae/chlorophyll"
   elif score > 0.05:                      verdict = "MODERATE"
   else:                                   verdict = "CLEAN-ish"
+
   return score, verdict
 
 def show_water(lat, lon, radius_m=800):
@@ -50,12 +53,12 @@ def show_water(lat, lon, radius_m=800):
                 'palette':['blue','cyan','green','yellow','orange','red']}, 'Dirtiness')
   return Map
 
-  
-score, verdict = check_water(12.93417, 77.66278, radius_m=1500)   # bigger radius for a big lake
-if score is None:
-    print(f"Bellandur → {verdict}")
-else:
-    print(f"Bellandur → {score:.3f}  {verdict}")
+if __name__ == "__main__": 
+    score, verdict = check_water(12.93417, 77.66278, radius_m=1500)   
+    if score is None:
+        print(f"Bellandur → {verdict}")
+    else:
+        print(f"Bellandur → {score:.3f}  {verdict}")
 
 
 
