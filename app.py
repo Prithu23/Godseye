@@ -9,3 +9,5 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 def check(lat: float, lon: float, radius: float = 800):
     score, verdict = engine.check_water(lat, lon, radius)
     return {f"score":score, "verdict":verdict}
+
+

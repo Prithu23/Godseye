@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <title>Godseye</title>
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    </head>
+    <body>
+    <h1>GODSEYE</h1>
+    <p class="tagline">I can see your trash >:D</p>
+
+    <div class="container">
+        <div class="map-box" id="map"></div>
+
+        <div class="panel">
+            <div class="info-block">
+                <label>Latitude: <input id="lat"></label>
+                <label>Longitude: <input id="lon"></label>
+                <button id="api">Check Water</button>
+            </div>
+            <div id="result" class="score-block">
+                Results will appear here
+            </div>
+            <div class="meter-track" >
+                <div id="meter-fill" class="meter-fill">
+                </div>
+            </div>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+    
+</html>
