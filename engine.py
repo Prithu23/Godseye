@@ -1,4 +1,5 @@
-import ee, geemap
+import ee
+# import geemap
 import datetime
 ee.Authenticate()
 ee.Initialize(project= 'refined-center-489114-i3')
@@ -42,16 +43,16 @@ def check_water(lat, lon, radius_m=800):
 
   return score, verdict
 
-def show_water(lat, lon, radius_m=800):
-  img  = get_image(lon, lat)
-  zone = ee.Geometry.Point([lon, lat]).buffer(radius_m)
-  ndci = water_ndci(img).clip(zone)
-  Map = geemap.Map()
-  Map.centerObject(zone, 15)
-  Map.addLayer(img, {'bands':['B4','B3','B2'],'min':0,'max':2500}, 'True Color')
-  Map.addLayer(ndci, {'min':-0.1,'max':0.4,
-                'palette':['blue','cyan','green','yellow','orange','red']}, 'Dirtiness')
-  return Map
+# def show_water(lat, lon, radius_m=800):
+#   img  = get_image(lon, lat)
+#   zone = ee.Geometry.Point([lon, lat]).buffer(radius_m)
+#   ndci = water_ndci(img).clip(zone)
+#   Map = geemap.Map()
+#   Map.centerObject(zone, 15)
+#   Map.addLayer(img, {'bands':['B4','B3','B2'],'min':0,'max':2500}, 'True Color')
+#   Map.addLayer(ndci, {'min':-0.1,'max':0.4,
+#                 'palette':['blue','cyan','green','yellow','orange','red']}, 'Dirtiness')
+#   return Map
 
 if __name__ == "__main__": 
     score, verdict = check_water(12.93417, 77.66278, radius_m=1500)   
