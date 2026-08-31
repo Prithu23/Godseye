@@ -1,97 +1,571 @@
+/* ---------------------------------------------------
+   GODSEYE — light, calm, cohesive dashboard
+   --------------------------------------------------- */
+
+:root {
+    --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+
+    --bg-page: #f3f1e7;
+    --panel-fill: rgba(255, 255, 251, 0.72);
+    --panel-border: rgba(51, 96, 74, 0.16);
+    --divider: rgba(51, 96, 74, 0.14);
+
+    --text-main: #223026;
+    --text-dim: #66766c;
+
+    --heading: #2f5d3d;
+    --accent: #4f8a63;
+    --accent-hover: #2f5d3d;
+    --control-hover: #dcebe0;
+
+    --input-bg: rgba(255, 255, 255, 0.6);
+    --input-bg-focus: #ffffff;
+    --focus-ring: rgba(79, 138, 99, 0.16);
+    --card-bg: rgba(255, 255, 255, 0.55);
+    --meter-track-bg: rgba(255, 255, 255, 0.5);
+    --attribution-bg: rgba(255, 255, 251, 0.6);
+
+    --shadow-panel: 0 18px 44px rgba(34, 48, 38, 0.14);
+    --shadow-panel-hover: 0 22px 52px rgba(34, 48, 38, 0.18);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+}
+
 body {
-background-color: #6b8f6b;          /* the muted green from your Figma */
-font-family: Georgia, serif;         /* serif, like your GODSEYE title */
-color: #1a2e1a;
-padding: 30px;
-margin: 0;
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: var(--bg-page);
+    overflow: hidden;
 }
 
-h1 {
-text-align: center;
-font-size: 48px;
-color: #1a3a1a;
-letter-spacing: 4px;
-margin-bottom: 0;
-}
-.tagline {
-text-align: center;
-color: #2a4a2a;
-font-style: italic;
-margin-top: 4px;
-}
-
-/* THE KEY LAYOUT RULE — two columns side by side */
-.container {
-display: flex;              /* lay children in a row */
-gap: 20px;                  /* space between map and panel */
-max-width: 900px;
-margin: 20px auto;          /* center the whole thing */
-}
+/* ---------- Map fills the entire screen ---------- */
 
 .map-box {
-flex: 1;                    /* take up half the space */
-background-color: #2a3a4a;  /* dark placeholder */
-color: white;
-min-height: 300px;
-height: 400px;
-border-radius: 12px;
-display: flex;
-align-items: center;        /* center the "coming soon" text */
-justify-content: center;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
 }
 
+/* Soft, airy tile treatment — desaturated and lifted, not inverted */
+.map-box .leaflet-tile-pane {
+    filter: saturate(0.75) brightness(1.1) contrast(0.95) hue-rotate(6deg);
+    transition: filter 0.4s ease;
+}
+
+/* A gentle vignette that ties the cream palette to the map underneath */
+.map-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 900px 700px at 12% 50%, rgba(243, 241, 231, 0.55), transparent 60%),
+        linear-gradient(90deg, rgba(243, 241, 231, 0.35) 0%, rgba(243, 241, 231, 0) 40%);
+    transition: background 0.4s ease;
+}
+
+.map-box .leaflet-control-zoom a {
+    background-color: var(--panel-fill);
+    color: var(--heading);
+    border-color: var(--panel-border) !important;
+    backdrop-filter: blur(10px);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.map-box .leaflet-control-zoom a:hover {
+    background-color: var(--control-hover);
+    color: var(--heading);
+}
+
+.map-box .leaflet-control-attribution {
+    background: var(--attribution-bg);
+    color: var(--text-dim);
+    backdrop-filter: blur(6px);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ---------- Overlay: lets map clicks through everywhere but the panel ---------- */
+
+.app-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    padding: clamp(16px, 4vw, 48px);
+}
+
+/* ---------- The one, cohesive dock panel ---------- */
+
 .panel {
-flex: 1;                    /* the other half */
-display: flex;
-flex-direction: column;     /* stack the two blocks vertically */
-gap: 16px;
+    pointer-events: auto;
+    width: min(360px, 92vw);
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding: 30px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    background: var(--panel-fill);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: var(--shadow-panel);
+
+    opacity: 0;
+    transform: translateX(-18px);
+    animation: dockIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: box-shadow 0.3s ease, background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.panel:hover {
+    box-shadow: var(--shadow-panel-hover);
+}
+
+.brand-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 30px;
+    letter-spacing: 0.5px;
+    color: var(--heading);
+    transition: color 0.4s ease;
+}
+
+.brand .tagline {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-dim);
+}
+
+.divider {
+    height: 1px;
+    background: var(--divider);
+    border: none;
+    transition: background 0.4s ease;
 }
 
 .info-block {
-background-color: #cfe0cf;  /* light green box, like your Figma */
-padding: 20px;
-border-radius: 12px;
-display: flex;
-flex-direction: column;
-gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
-.score-block {
-    
-    background-color: #2e4a2e;
-    color: #e0f0e0;
-    padding: 20px;
-    border-radius: 12px;
-    font-size: 20px;
-    line-height: 1.5;
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.verdict-text { font-weight: bold; font-size: 24px; }
-.meter-track {
-    width: 100%;
-    height: 24px;
-    background-color: #1a1a1a;
-    border-radius: 12px;
-    margin-top: 12px;
-    overflow: hidden;              /* keeps the fill inside the rounded corners */
-}
-.meter-fill {
-    height: 100%;
-    border-radius: 12px;
-    transition: width 0.4s;
+.field label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);
 }
 
 input {
-padding: 6px;
-border-radius: 4px;
-border: 1px solid #888;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease, color 0.3s ease;
 }
+
+input::placeholder {
+    color: #a3ac9f;
+}
+
+input:focus {
+    border-color: var(--accent);
+    background: var(--input-bg-focus);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 button {
-padding: 10px;
-background-color: #2e4a2e;
-color: white;
-border: none;
-border-radius: 6px;
-cursor: pointer;
-font-size: 16px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #f7fbf6;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 8px 18px rgba(47, 93, 61, 0.25);
+}
+
+button:active {
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+/* ---------- Result + meter ---------- */
+
+.score-block {
+    background: var(--card-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-main);
+    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+
+.verdict-text {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 22px;
+}
+
+.meter-track {
+    width: 100%;
+    height: 16px;
+    background: var(--meter-track-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 8px;
+    transition: width 0.5s ease, background-color 0.4s ease;
+}
+
+/* ---------- Entrance animation (one panel, one motion) ---------- */
+
+@keyframes dockIn {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ---------- Secondary actions (Report / Lake history) ---------- */
+
+.secondary-btn {
+    padding: 10px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--heading);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.secondary-btn:hover {
+    background: var(--control-hover);
+    border-color: var(--accent);
+}
+
+.icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover {
+    background: var(--control-hover);
+    color: var(--heading);
+}
+
+/* ---------- Phase 2: report card ---------- */
+
+.report-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    animation: dockIn 0.4s ease-out forwards;
+}
+
+.report-header {
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+}
+
+.report-area {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-main);
+}
+
+.report-verdict {
+    color: var(--text-dim);
+}
+
+.report-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.report-img {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    display: block;
+}
+
+.report-img-fallback {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--panel-border);
+    color: var(--text-dim);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.report-stats {
+    color: var(--text-dim);
+    line-height: 1.6;
+}
+
+.report-timestamp {
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.report-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.whatsapp-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #25d366;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.whatsapp-btn:hover {
+    filter: brightness(1.08);
+}
+
+.whatsapp-btn:active {
+    transform: translateY(1px);
+}
+
+.whatsapp-note {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+
+/* ---------- Phase 4: lake history panel ---------- */
+
+.history-overlay {
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.history-panel {
+    animation: dockInRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.history-title {
+    font-size: 22px;
+}
+
+.history-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.lake-item {
+    padding: 10px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.lake-item:hover,
+.lake-item.active {
+    border-color: var(--accent);
+    background: var(--control-hover);
+}
+
+.lake-item-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.chart-wrap {
+    background: var(--card-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.chart-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.chart-legend-swatch {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.forecast-note {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+
+@keyframes dockInRight {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ---------- Phase 1: map legend control (colours come from GET /legend) ---------- */
+
+.map-legend {
+    pointer-events: auto;
+    background: var(--panel-fill);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--shadow-panel);
+    font-size: 12px;
+    color: var(--text-main);
+    max-width: 220px;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+
+.legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ---------- Responsive: panel becomes a bottom sheet ---------- */
+
+@media (max-width: 720px) {
+    .app-overlay {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .panel {
+        width: 100%;
+        max-height: 70vh;
+    }
+
+    @keyframes dockIn {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }

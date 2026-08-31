@@ -1,34 +1,83 @@
 <!DOCTYPE html>
 <html lang = "en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Godseye</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     </head>
     <body>
-    <h1>GODSEYE</h1>
-    <p class="tagline">I can see your trash >:D</p>
 
-    <div class="container">
-        <div class="map-box" id="map"></div>
+    <div class="map-box" id="map"></div>
+    <div class="map-veil"></div>
 
-        <div class="panel">
+    <div class="app-overlay">
+        <aside class="panel">
+
+            <div class="brand-row">
+                <div class="brand">
+                    <h1>Godseye</h1>
+                    <p class="tagline">I can see your trash &gt;:D</p>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
             <div class="info-block">
-                <label>Latitude: <input id="lat"></label>
-                <label>Longitude: <input id="lon"></label>
+                <div class="field">
+                    <label for="lat">Latitude</label>
+                    <input id="lat" type="text" inputmode="decimal" placeholder="e.g. 12.9819" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="lon">Longitude</label>
+                    <input id="lon" type="text" inputmode="decimal" placeholder="e.g. 77.6217" autocomplete="off">
+                </div>
                 <button id="api">Check Water</button>
             </div>
+
+            <div class="divider"></div>
+
             <div id="result" class="score-block">
                 Results will appear here
             </div>
-            <div class="meter-track" >
-                <div id="meter-fill" class="meter-fill">
+
+            <div class="meter-track">
+                <div id="meter-fill" class="meter-fill"></div>
+            </div>
+
+            <button id="report-btn" class="secondary-btn">Report this point</button>
+
+            <div id="report-card" class="report-card" hidden></div>
+
+            <div class="divider"></div>
+
+            <button id="history-btn" class="secondary-btn">Lake history (drag a box on the map)</button>
+
+        </aside>
+    </div>
+
+    <div class="app-overlay history-overlay">
+        <aside id="history-panel" class="panel history-panel" hidden>
+            <div class="brand-row">
+                <div class="brand">
+                    <h1 class="history-title">Lake history</h1>
+                    <p class="tagline">Hold Shift and drag on the map to select an area</p>
                 </div>
+                <button id="history-close" class="icon-btn" aria-label="Close lake history">&times;</button>
             </div>
+            <div class="divider"></div>
+            <div id="history-body" class="history-body">
+                No area selected yet.
             </div>
-        </div>
-        <script src="script.js"></script>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
     </body>
-    
+
 </html>
